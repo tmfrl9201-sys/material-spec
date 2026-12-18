@@ -291,6 +291,14 @@ body.mode-projects .rail{display:none}
 @keyframes tutPulse{0%{box-shadow:0 0 0 0 rgba(242,194,48,.9)}70%{box-shadow:0 0 0 12px rgba(242,194,48,0)}100%{box-shadow:0 0 0 0 rgba(242,194,48,0)}}
 .tut-hl{outline:3px solid #f2c230!important;outline-offset:3px;animation:tutPulse 1s ease-out 3;border-radius:6px;position:relative;z-index:6}
 @media print{ #tut-panel,.tut-badge{display:none!important} }
+/* 템플릿 화면 경고 (프로젝트 작업을 여기서 하지 않도록) */
+.stage-top.tmpl-mode{background:#fffbe9;border-bottom:2px solid #f2c230}
+.tmpl-editing-badge{display:inline-flex;align-items:center;gap:4px;margin-right:8px;padding:2px 9px;border-radius:20px;background:#f2c230;color:#3d2e00;font-size:11px;font-weight:700;vertical-align:1px}
+.tmpl-warn{background:#fff3c4;border-bottom:1px solid #e6c04a;padding:11px 20px;display:flex;align-items:flex-start;gap:12px;color:#4a3800;z-index:4}
+.tmpl-warn>i{font-size:26px;color:#d99a00;line-height:1;margin-top:1px}
+.tmpl-warn b{font-size:14px;font-weight:800;display:block;margin-bottom:3px}
+.tmpl-warn ul{margin:0;padding-left:17px;font-size:13px;line-height:1.65;font-weight:600}
+.tmpl-warn .sub{font-size:11px;font-weight:400;color:#7a5a00;margin-top:3px}
 /* 템플릿 화면 */
 .tlib-panel{--ts:.25;--ts-s:.12}
 .tl-hint{margin-left:10px;color:var(--fg4);font-size:10.5px}
@@ -730,6 +738,7 @@ body.mode-projects .app-home-txt,body.mode-projects .app-home-sep{display:none}
   <!-- 중앙 캔버스 -->
   <div class="stage">
     <div class="stage-top no-print" id="stage-top"></div>
+    <div class="tmpl-warn no-print" id="tmpl-warn" style="display:none"></div>
     <div class="canvas-wrap">
       <div class="page" id="page-root"></div>
       <div class="lib-panel" id="lib-root" style="display:none"></div>
@@ -1235,11 +1244,23 @@ function render(){
 
 function renderTopBar(){
   const bar = document.getElementById('stage-top');
+  const warn = document.getElementById('tmpl-warn');
+  const inTmpl = (mode==='template' || mode==='templates');
+  bar.classList.toggle('tmpl-mode', inTmpl);
+  warn.style.display = inTmpl ? 'flex' : 'none';
+  warn.innerHTML = inTmpl ? `<i class="ti ti-alert-triangle-filled"></i><div>
+      <b>여기는 템플릿 화면이에요</b>
+      <ul>
+        <li>프로젝트 내용은 여기서 작업하지 마세요. <u>프로젝트 페이지</u>에서 작업해 주세요.</li>
+        <li>여기서 수정하면 <u>앞으로 만드는 모든 프로젝트</u>에 반영돼요.</li>
+      </ul>
+      <div class="sub">이미 프로젝트에 넣은 페이지는 그대로예요.</div>
+    </div>` : '';
+  const tmplBadge = '<span class="tmpl-editing-badge"><i class="ti ti-alert-triangle"></i> 템플릿 편집 중</span>';
   if(mode==='template'){
     const t = PAGE_TEMPLATES.find(x=>x.id===editingTemplateId);
     bar.innerHTML = `
-      <h1><i class="ti ti-template"></i> 템플릿 편집 — ${esc(t.name)}</h1>
-      <span class="hint"><i class="ti ti-info-circle"></i> 여기서 바꾼 내용은 라이브러리 전체에 반영돼요. 이미 프로젝트에 가져온 페이지는 영향받지 않아요.</span>
+      <h1>${tmplBadge}템플릿 편집 — ${esc(t.name)}</h1>
       <div class="spacer"></div>
       <button class="btn" onclick="toggleTemplateOrient()" title="템플릿 페이지 크기 바꾸기"><i class="ti ti-${t.orient==='portrait'?'file':'file-horizontal'}"></i> ${t.orient==='portrait'?'A4 세로':'가로형'}</button>
       <button class="btn" onclick="deleteTemplateFromLibrary('${t.id}', true)"><i class="ti ti-trash"></i> 템플릿 삭제</button>
@@ -1253,8 +1274,7 @@ function renderTopBar(){
       <button class="btn btn-dark" onclick="exitMatLibrary()"><i class="ti ti-check"></i> 완료</button>`;
   } else if(mode==='templates'){
     bar.innerHTML = `
-      <h1><i class="ti ti-template"></i> 템플릿</h1>
-      <span class="hint"><i class="ti ti-info-circle"></i> 여기서 고친 템플릿은 앞으로 넣는 페이지에 반영돼요. 이미 프로젝트에 넣은 페이지는 그대로예요.</span>
+      <h1>${tmplBadge}템플릿</h1>
       <div class="spacer"></div>
       <button class="btn" onclick="createTemplateSet()"><i class="ti ti-stack-2"></i> 새 세트</button>
       <button class="btn" onclick="createTemplate('landscape')"><i class="ti ti-file-horizontal"></i> 새 템플릿 (가로형)</button>
